@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos-Dimerk AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden flex flex-col h-[600px]">
+        <div class="bg-blue-700 p-4 text-white font-bold text-center shadow-md">
+            ASISTENTE DIMERK
+        </div>
+        <div id="chat" class="flex-1 overflow-y-auto p-4 space-y-4 text-sm">
+            <div class="bg-slate-100 p-3 rounded-lg self-start">Hola, ¿cómo puedo ayudarte con tus pedidos hoy?</div>
+        </div>
+        <div class="p-4 border-t flex gap-2">
+            <input type="text" id="input" class="flex-1 border rounded-full px-4 py-2 focus:outline-none" placeholder="Escribe aquí...">
+            <button onclick="enviar()" class="bg-blue-600 text-white px-4 py-2 rounded-full font-bold">></button>
+        </div>
+    </div>
+
+    <script type="module">
+      import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
+      // Pega tu clave entre las comillas abajo
+      const API_KEY = "AIzaSyAumC4CKlDD4NzHeYAKC6IMt932Df_J6rw"; 
+      
+      const genAI = new GoogleGenerativeAI(API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+      window.enviar = async () => {
+        const prompt = document.getElementById("input").value;
+        if(!prompt) return;
+        
+        const chat = document.getElementById("chat");
+        chat.innerHTML += `<div class="bg-blue-100 p-3 rounded-lg text-right ml-auto max-w-[80%]">${prompt}</div>`;
+        document.getElementById("input").value = "";
+
+        try {
+          const result = await model.generateContent(prompt);
+          chat.innerHTML += `<div class="bg-slate-100 p-3 rounded-lg mr-auto max-w-[80%]">${result.response.text()}</div>`;
+        } catch (e) {
+          chat.innerHTML += `<div class="text-red-500 text-xs text-center">Error de conexión</div>`;
+        }
+        chat.scrollTop = chat.scrollHeight;
+      };
+    </script>
+</body>
+</html>
